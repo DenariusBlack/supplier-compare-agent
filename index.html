@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Supplier Compare Agent</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 20px; }
+    input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+    button { background: #1a1a2e; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; width: 100%; margin-top: 10px; }
+    #result { margin-top: 20px; padding: 20px; background: #f5f5f5; border-radius: 4px; display: none; }
+    .supplier-block { background: white; padding: 15px; margin: 10px 0; border-radius: 4px; border-left: 4px solid #1a1a2e; }
+  </style>
+</head>
+<body>
+  <h1>Supplier Compare Agent</h1>
+  <p>Compare up to 3 suppliers with AI-powered risk and quality analysis.</p>
+  <h3>Supplier 1</h3>
+  <input id="s1name" placeholder="Supplier name" />
+  <input id="s1country" placeholder="Country" />
+  <input id="s1price" placeholder="Unit price (USD)" />
+  <h3>Supplier 2</h3>
+  <input id="s2name" placeholder="Supplier name" />
+  <input id="s2country" placeholder="Country" />
+  <input id="s2price" placeholder="Unit price (USD)" />
+  <h3>Supplier 3 (optional)</h3>
+  <input id="s3name" placeholder="Supplier name" />
+  <input id="s3country" placeholder="Country" />
+  <input id="s3price" placeholder="Unit price (USD)" />
+  <input id="product" placeholder="Product category" />
+  <button onclick="compareSuppliers()">Compare Suppliers</button>
+  <div id="result"></div>
+  <script>
+    async function compareSuppliers() {
+      const suppliers = [
+        { name: document.getElementById('s1name').value, country: document.getElementById('s1country').value, price: document.getElementById('s1price').value },
+        { name: document.getElementById('s2name').value, country: document.getElementById('s2country').value, price: document.getElementById('s2price').value },
+        { name: document.getElementById('s3name').value, country: document.getElementById('s3country').value, price: document.getElementById('s3price').value }
+      ].filter(s => s.name);
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('result').innerHTML = 'Comparing suppliers...';
+      const res = await fetch('/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ suppliers, product: document.getElementById('product').value })
+      });
+      const result = await res.json();
+      let html = '<h3>Comparison Results</h3>';
+      result.suppliers.forEach(s => {
+        html += '<div class="supplier-block"><h4>' + s.name + '</h4><p><strong>Risk Score:</strong> ' + s.risk_score + '/10</p><p><strong>Strengths:</strong> ' + s.strengths + '</p><p><strong>Weaknesses:</strong> ' + s.weaknesses + '</p></div>';
+      });
+      html += '<div style="background:#1a1a2e;color:white;padding:15px;border-radius:4px;margin-top:15px;"><h4>Recommendation</h4><p>' + result.recommendation + '</p></div>';
+      document.getElementById('result').innerHTML = html;
+    }
+  </script>
+</body>
+</html>
